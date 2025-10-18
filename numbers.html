@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Guess the Bottle</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: radial-gradient(circle, #000000, #1a1a1a);
+      color: white;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    h1 {
+      margin-top: 30px;
+      font-size: 2.5em;
+      animation: glow 2s infinite alternate;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 10px #0ff; }
+      to { text-shadow: 0 0 30px #0ff; }
+    }
+
+    #gameArea {
+      margin-top: 40px;
+    }
+
+    input[type="number"] {
+      padding: 10px;
+      font-size: 1.2em;
+      border-radius: 10px;
+      border: none;
+      width: 150px;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 1em;
+      margin-left: 10px;
+      border: none;
+      border-radius: 10px;
+      background-color: #0ff;
+      color: black;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .bottles {
+      display: flex;
+      justify-content: center;
+      margin-top: 50px;
+      gap: 30px;
+    }
+
+    .bottle {
+      width: 80px;
+      height: 150px;
+      background: linear-gradient(to top, #444, #999);
+      border-radius: 20px 20px 10px 10px;
+      position: relative;
+      cursor: pointer;
+      animation: popIn 1s ease-in-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .bottle:hover {
+      box-shadow: 0 0 20px #0ff;
+    }
+
+    .result {
+      margin-top: 30px;
+      font-size: 1.5em;
+    }
+
+    #tryAgain {
+      display: none;
+      margin-top: 20px;
+    }
+  </style>
+  <script>
+    window.addEventListener('load', () => {
+      document.getElementById('clickSound').load();
+      document.getElementById('winSound').load();
+      document.getElementById('loseSound').load();
+    });
+  </script>
+  
+</head>
+<body>
+  <h1>Guess the Bottle 🎯</h1>
+
+  <div id="gameArea">
+    <input type="number" id="userNumber" placeholder="Enter a number" min="1" max="100" />
+    <button onclick="startGame()">Start</button>
+  </div>
+
+  <div class="bottles" id="bottleContainer"></div>
+
+  <div class="result" id="resultText"></div>
+  <button id="tryAgain" onclick="resetGame()">🔄 Try Again</button>
+  <audio id="clickSound" src="click.mp3"></audio>
+<audio id="winSound" src="win.mp3"></audio>
+<audio id="loseSound" src="lose.mp3"></audio>
+
+
+  <script>
+    let hiddenIndex = -1;
+    let chances = 3;
+    let userValue = null;
+
+    function startGame() {
+      const input = document.getElementById('userNumber');
+      userValue = parseInt(input.value);
+      if (isNaN(userValue)) {
+        alert("Please enter a valid number!");
+        return;
+      }
+
+      hiddenIndex = Math.floor(Math.random() * 5); // Hide behind one of 5 bottles
+      chances = 3;
+      document.getElementById('resultText').textContent = "";
+      document.getElementById('tryAgain').style.display = "none";
+      input.disabled = true;
+
+      renderBottles();
+    }
+
+    function renderBottles() {
+      const container = document.getElementById('bottleContainer');
+      container.innerHTML = "";
+
+      for (let i = 0; i < 5; i++) {
+        const bottle = document.createElement('div');
+        bottle.className = 'bottle';
+        bottle.onclick = () => shootBottle(i);
+        container.appendChild(bottle);
+      }
+    }
+
+    function shootBottle(index) {
+        if (chances <= 0) return;
+      
+        document.getElementById('clickSound').play(); // 🔫 Play click sound
+      
+        const result = document.getElementById('resultText');
+        if (index === hiddenIndex) {
+          document.getElementById('winSound').play(); // 🎉 Play win sound
+          result.textContent = `🎉 You found your number ${userValue} behind bottle ${index + 1}! You win!`;
+          result.style.color = "#0f0";
+          document.getElementById('tryAgain').style.display = "inline-block";
+          chances = 0;
+        } else {
+          chances--;
+          if (chances === 0) {
+            document.getElementById('loseSound').play(); // 💥 Play lose sound
+            result.textContent = `💥 Wrong! Your number was behind bottle ${hiddenIndex + 1}. You lose.`;
+            result.style.color = "#f00";
+            document.getElementById('tryAgain').style.display = "inline-block";
+          } else {
+            result.textContent = `❌ Not this one! ${chances} chances left.`;
+            result.style.color = "#ff0";
+          }
+        }
+      }
+      
+   
+
+    function resetGame() {
+      document.getElementById('userNumber').value = "";
+      document.getElementById('userNumber').disabled = false;
+      document.getElementById('bottleContainer').innerHTML = "";
+      document.getElementById('resultText').textContent = "";
+      document.getElementById('tryAgain').style.display = "none";
+    }
+  </script>
+</body>
+</html>

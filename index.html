@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GameZone - Start</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    body, html {
+      height: 100%;
+      font-family: 'Segoe UI', sans-serif;
+      color: white;
+      overflow: hidden;
+      background: black;
+    }
+
+    /* Parallax Background Layers */
+    .parallax-bg {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: -3;
+    }
+
+    .layer {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      animation: float 20s infinite linear;
+    }
+
+    .layer-back { z-index: -3; opacity: 0.3; }
+    .layer-mid { z-index: -2; opacity: 0.5; }
+    .layer-front { z-index: -1; opacity: 0.8; }
+
+    @keyframes float {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-20px); }
+      100% { transform: translateY(0); }
+    }
+
+    /* Navigation Bar */
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      padding: 20px 40px;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+    }
+
+    nav h1 {
+      font-size: 1.8em;
+      text-shadow: 0 0 10px #00ffff;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 20px;
+    }
+
+    nav ul li a {
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+      transition: color 0.3s;
+    }
+
+    nav ul li a:hover {
+      color: #00ffff;
+    }
+
+    /* Main Content */
+    .content {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      z-index: 1;
+      position: relative;
+    }
+
+    #welcomeText {
+      font-size: 4em;
+      margin-bottom: 30px;
+      text-shadow: 0 0 20px #00ffff, 0 0 40px #ff00ff;
+    }
+
+    .start-btn {
+      padding: 15px 40px;
+      font-size: 1.2em;
+      background: #00ffffaa;
+      border: none;
+      border-radius: 30px;
+      color: black;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.3s;
+      box-shadow: 0 0 15px #00ffff, 0 0 30px #00ffff;
+      animation: pulse 2s infinite;
+    }
+
+    .start-btn:hover {
+      background: #00ffff;
+      transform: scale(1.1);
+      box-shadow: 0 0 25px #00ffff, 0 0 50px #ff00ff;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    /* Loader */
+    #loader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: black;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+    }
+
+    #loader img {
+      width: 100px;
+    }
+
+    /* Particle Canvas */
+    #particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+    }
+  </style>
+</head>
+<body>
+  <!-- Loader -->
+  <div id="loader">
+    <img src="loading.gif" alt="Loading..." />
+  </div>
+
+  <!-- Parallax Background -->
+  <div class="parallax-bg">
+    <img src="stars.png" class="layer layer-back" />
+    <img src="nebula.png" class="layer layer-mid" />
+    <img src="spaceship.png" class="layer layer-front" />
+  </div>
+
+  <!-- Particle Canvas -->
+  <canvas id="particles"></canvas>
+
+  <!-- Background Music -->
+  <audio id="bgMusic" src="ambient-loop.mp3" autoplay loop></audio>
+
+  <!-- Navigation Bar -->
+  <nav>
+    <h1>My-Zone</h1>
+    <ul>
+      
+      <li><a href="numbers.html">Numbers</a></li>
+    </ul>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="content">
+    <h2 id="welcomeText"></h2>
+    <a href="numbers.html">
+      <button class="start-btn">Start</button>
+    </a>
+  </div>
+
+  <!-- Typing Animation Script -->
+  <script>
+    const text = "Welcome to Number shooter";
+    let i = 0;
+    function type() {
+      if (i < text.length) {
+        document.getElementById("welcomeText").innerHTML += text.charAt(i);
+        i++;
+        setTimeout(type, 100);
+      }
+    }
+    window.onload = type;
+  </script>
+
+  <!-- Loader Script -->
+  <script>
+    window.addEventListener("load", () => {
+      document.getElementById("loader").style.display = "none";
+    });
+  </script>
+
+  <!-- Optional: Particle JS (use tsParticles or similar library) -->
+  <!-- Example: Load particles.js from CDN and configure -->
+  <!-- <script src="https://cdn.jsdelivr.net/npm/tsparticles@2.11.1/tsparticles.bundle.min.js"></script>
+  <script>
+    tsParticles.load("particles", {
+      fullScreen: { enable: false },
+      particles: {
+        number: { value: 80 },
+        color: { value: "#ffffff" },
+        shape: { type: "circle" },
+        opacity: { value: 0.5 },
+        size: { value: 3 },
+        move: { enable: true, speed: 1 }
+      }
+    });
+  </script> -->
+</body>
+</html>
